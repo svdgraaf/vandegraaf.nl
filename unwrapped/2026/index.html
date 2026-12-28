@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spelletjesjaar 2026</title>
+<meta name="claude:search" content="Een scrollverhaal in de stijl van een jaaroverzicht over een jaar spelletjes spelen, vooral Rummikub. Je scrolt door schermen met aantallen potjes, de stand tussen twee spelers, records, drukke dagen en de overige spellen. Donkere tafel met ivoorkleurige Rummikub-stenen in blauw, rood, oranje en zwart. Ook te vinden als unwrapped, wrapped of jaaroverzicht.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Plan: donkere speeltafel, ivoorkleurige Rummikub-stenen. Sander = blauw, Marlinda = rood, gasten = oranje. Eén groot scherm per inzicht. */
+:root{
+  --ink:#14110e; --ink-2:#1e1a15; --line:#3a332b;
+  --ivory:#f3ead6; --dim:#b3a891;
+  --tile:#f4ecd8; --tile-edge:#c7b995;
+  --black:#1a1816; --blue:#5b86ff; --red:#ff5a48; --orange:#ffa02e;
+  --tile-blue:#1f4fd8; --tile-red:#d62d20; --tile-orange:#e07b00;
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity;background:var(--ink)}
+body{margin:0;background:var(--ink);color:var(--ivory);font-family:var(--body);font-size:1.0625rem;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,6.2vw,4rem);line-height:1.02;letter-spacing:-.02em;text-wrap:balance}
+.num{font-variant-numeric:tabular-nums}
+.blue{color:var(--blue)} .red{color:var(--red)} .orange{color:var(--orange)}
+.progress{position:fixed;inset:0 0 auto 0;height:4px;z-index:5;background:transparent}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--orange),var(--red))}
+
+.panel{min-height:92svh;display:flex;flex-direction:column;justify-content:center;gap:1.75rem;padding:5rem max(1rem,calc((100% - 62rem)/2)) 4rem;scroll-snap-align:start;border-top:1px solid var(--line)}
+.panel:first-of-type{border-top:0}
+.kicker{font-size:.82rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);display:flex;gap:.75rem;align-items:center}
+.kicker b{color:var(--ivory);font-weight:600}
+.lead{max-width:40rem;color:var(--dim);font-size:1.15rem}
+.lead strong{color:var(--ivory);font-weight:600}
+
+/* tegels */
+.tile{--c:var(--black);position:relative;display:inline-grid;place-items:center;width:var(--w,3.4rem);aspect-ratio:3/4;background:var(--tile);color:var(--c);border-radius:.55rem;font-family:var(--display);font-weight:800;font-size:calc(var(--w,3.4rem)*.6);line-height:1;box-shadow:0 .28rem 0 var(--tile-edge),0 .6rem .9rem rgba(0,0,0,.45);padding-bottom:.35em}
+.tile::after{content:"";position:absolute;bottom:14%;left:50%;width:.26em;height:.26em;margin-left:-.13em;border-radius:50%;border:.07em solid var(--c);opacity:.9}
+.tile.b{--c:var(--tile-blue)} .tile.r{--c:var(--tile-red)} .tile.o{--c:var(--tile-orange)}
+.tile.dim{opacity:.35}
+@keyframes drop{from{transform:translateY(-1.1rem) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+.in .tile.pop{animation:drop .5s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms)}
+
+/* hero */
+.hero{min-height:auto;padding-top:4.5rem;gap:2rem}
+.hero .tiles{display:flex;gap:.7rem;--w:clamp(3.4rem,15vw,7.5rem)}
+.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,8.5vw,5.8rem);line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;max-width:44rem}
+.stat{border-top:2px solid var(--ivory);padding-top:.6rem}
+.stat .n{font-family:var(--display);font-weight:800;font-size:clamp(2.4rem,9vw,4.6rem);line-height:1;letter-spacing:-.03em}
+.stat .t{color:var(--dim);font-size:.95rem}
+.scrollhint{color:var(--dim);font-size:.9rem;display:flex;gap:.6rem;align-items:center}
+.scrollhint span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(.35rem)}}
+
+/* balken */
+.bars{display:grid;gap:.7rem;max-width:44rem}
+.bar{display:grid;grid-template-columns:7.2rem minmax(0,1fr) 2.6rem;gap:.8rem;align-items:center}
+.bar .l{font-weight:500}
+.bar .track{height:1.5rem;background:var(--ink-2);border-radius:.4rem;overflow:hidden}
+.bar .fill{height:100%;border-radius:.4rem;background:var(--orange);width:var(--p);transform-origin:left;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.bar .fill.b{background:var(--blue)} .bar .fill.r{background:var(--red)}
+.bar .v{font-family:var(--display);font-weight:700;text-align:right}
+.bigshare{font-family:var(--display);font-weight:800;font-size:clamp(5rem,24vw,13rem);line-height:.85;letter-spacing:-.05em}
+.bigshare small{font-size:.38em;letter-spacing:0;margin-left:.1em}
+
+/* duel */
+.duel{display:grid;gap:1.6rem}
+.row{display:grid;gap:.6rem}
+.row .who{font-weight:600;display:flex;gap:.6rem;align-items:baseline}
+.row .who span{color:var(--dim);font-weight:400;font-size:.95rem}
+.run{display:flex;flex-wrap:wrap;gap:.45rem;--w:clamp(2.2rem,6.6vw,3.6rem);padding-bottom:.5rem}
+.score{font-family:var(--display);font-weight:800;font-size:clamp(3.4rem,13vw,8rem);line-height:.9;letter-spacing:-.04em;display:flex;gap:.18em;align-items:baseline}
+.score i{font-style:normal;color:var(--dim)}
+
+/* grafiek */
+.chart{width:100%;max-width:62rem}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{font-family:var(--body);font-size:13px;fill:var(--dim)}
+.chart .gridl{stroke:var(--line);stroke-width:1}
+.chart .zero{stroke:var(--dim);stroke-width:1.2;stroke-dasharray:3 4}
+.chart .line{fill:none;stroke:var(--ivory);stroke-width:2;stroke-linejoin:round}
+.chart .dot{stroke:var(--ink);stroke-width:1.5}
+.chart .gap{stroke:var(--orange);stroke-width:1.5}
+.chart .gaptxt{fill:var(--orange);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:1rem;max-width:62rem}
+.fact{background:var(--ink-2);border:1px solid var(--line);border-radius:.8rem;padding:1rem 1.1rem}
+.fact .big{font-family:var(--display);font-weight:800;font-size:2.4rem;line-height:1;letter-spacing:-.03em}
+.fact p{color:var(--dim);margin-top:.35rem;font-size:.98rem}
+.fact p strong{color:var(--ivory);font-weight:600}
+
+/* kolommen */
+.cols{display:flex;align-items:flex-end;gap:.35rem;height:11rem;max-width:44rem}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.3rem;height:100%}
+.col .stick{width:100%;border-radius:.35rem .35rem 0 0;background:var(--orange);height:var(--h);transform-origin:bottom;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.col .stick.zero{background:var(--line);height:3px}
+.col .stick.hi{background:var(--ivory)}
+.col .val{font-family:var(--display);font-weight:700;font-size:.95rem}
+.col .lab{font-size:.78rem;color:var(--dim)}
+.two{display:grid;gap:2.5rem}
+.sub{font-weight:600;margin-bottom:.8rem;color:var(--dim);font-size:.95rem}
+@media (min-width:60rem){.two.wide{grid-template-columns:1fr 1fr;gap:3rem}}
+
+/* spellen */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1rem}
+.card{background:var(--ink-2);border:1px solid var(--line);border-radius:.9rem;padding:1.1rem 1.2rem;display:grid;gap:.6rem;align-content:start}
+.card h3{font-family:var(--display);font-weight:700;font-size:1.5rem;letter-spacing:-.01em}
+.card .d{color:var(--dim);font-size:.9rem}
+.sc{display:flex;justify-content:space-between;gap:.8rem;font-variant-numeric:tabular-nums}
+.sc b{font-family:var(--display);font-weight:700;font-size:1.35rem}
+.sc.win b{color:var(--ivory)}
+.card.empty{border-style:dashed;background:transparent}
+.foot{color:var(--dim);font-size:.88rem;max-width:40rem}
+.end .score{font-size:clamp(5rem,26vw,15rem)}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><i id="pbar"></i></div>
+
+<main>
+<!-- 1 hero -->
+<section class="panel hero" id="start">
+  <div class="kicker"><b>Spelletjes unwrapped</b> <span>1 januari t/m 27 december 2026</span></div>
+  <div class="tiles" aria-label="2026">
+    <span class="tile">2</span><span class="tile b">0</span><span class="tile r">2</span><span class="tile o">6</span>
+  </div>
+  <h1>Jullie spelletjesjaar, in een paar tegels.</h1>
+  <div class="stats">
+    <div class="stat"><div class="n num"><span class="count" data-to="38">38</span></div><div class="t">potjes genoteerd</div></div>
+    <div class="stat"><div class="n num"><span class="count" data-to="20">20</span></div><div class="t">dagen gespeeld</div></div>
+    <div class="stat"><div class="n num"><span class="count" data-to="5">5</span></div><div class="t">verschillende spellen</div></div>
+  </div>
+  <div class="scrollhint"><span aria-hidden="true">↓</span> Scroll door het jaar</div>
+</section>
+
+<!-- 2 aandeel -->
+<section class="panel" id="aandeel">
+  <div class="kicker"><b>01 / 08</b> Welk spel</div>
+  <h2>Het was vooral Rummikub.</h2>
+  <div class="bigshare num"><span class="count" data-to="68">68</span><small>%</small></div>
+  <p class="lead"><strong>26 van de 38 potjes</strong> waren Rummikub. Pesten kwam op de tweede plek, de rest ligt er met één potje tussendoor.</p>
+  <div class="bars" id="gamebars"></div>
+</section>
+
+<!-- 3 duel -->
+<section class="panel" id="duel">
+  <div class="kicker"><b>02 / 08</b> Het Rummikub-duel</div>
+  <h2>Sander en Marlinda eindigen precies gelijk.</h2>
+  <div class="score num" aria-label="13 om 13"><span class="blue">13</span><i>–</i><span class="red">13</span></div>
+  <div class="duel">
+    <div class="row">
+      <div class="who blue">Sander <span>13 gewonnen potjes, een hele rij van 1 tot 13</span></div>
+      <div class="run" id="runS"></div>
+    </div>
+    <div class="row">
+      <div class="who red">Marlinda <span>ook 13, ook een hele rij</span></div>
+      <div class="run" id="runM"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 verloop -->
+<section class="panel" id="verloop">
+  <div class="kicker"><b>03 / 08</b> Het verloop</div>
+  <h2>Zo ging de stand heen en weer.</h2>
+  <p class="lead">Elk punt is een potje. Boven de streep staat <strong class="blue">Sander</strong> voor, eronder <strong class="red">Marlinda</strong>.</p>
+  <div class="chart" id="chart"></div>
+  <div class="facts">
+    <div class="fact"><div class="big num">5×</div><p>stond het <strong>gelijk</strong> na een potje. De laatste keer was meteen de eindstand.</p></div>
+    <div class="fact"><div class="big num">±3</div><p>was de grootste voorsprong, <strong>voor allebei</strong>. Marlinda in januari, Sander op 4 augustus.</p></div>
+    <div class="fact"><div class="big num">27 dec</div><p>Sander stond met <strong>13–12</strong> voor. Marlinda won het laatste potje van het jaar.</p></div>
+  </div>
+</section>
+
+<!-- 5 records -->
+<section class="panel" id="records">
+  <div class="kicker"><b>04 / 08</b> Records</div>
+  <h2>Een dag, een reeks en een lange stilte.</h2>
+  <div class="facts">
+    <div class="fact"><div class="big num blue">5 potjes</div><p>op <strong>14 maart</strong>, de drukste dag van het jaar. Sander won er 3, Marlinda 2.</p></div>
+    <div class="fact"><div class="big num blue">4 op rij</div><p>won <strong>Sander</strong>, van 14 maart tot en met 22 april.</p></div>
+    <div class="fact"><div class="big num red">3 op rij</div><p>won <strong>Marlinda</strong>, van 4 augustus tot en met 26 december.</p></div>
+    <div class="fact"><div class="big num orange">141 dagen</div><p>zonder Rummikub, van <strong>7 augustus</strong> tot 26 december.</p></div>
+  </div>
+  <p class="lead">Marlinda won het allereerste potje van het jaar, op 1 januari. Ook het laatste. Daartussen won Sander er 13 en Marlinda er 11.</p>
+</section>
+
+<!-- 6 wanneer -->
+<section class="panel" id="wanneer">
+  <div class="kicker"><b>05 / 08</b> Wanneer</div>
+  <h2>Gespeeld wordt er in het weekend.</h2>
+  <p class="lead"><strong>28 van de 37</strong> potjes met een datum zijn op een zaterdag of zondag gespeeld. Vijf maanden bleef het helemaal stil: mei, juli, september, oktober en november.</p>
+  <div class="two wide">
+    <div>
+      <div class="sub">Potjes per dag van de week</div>
+      <div class="cols" id="wd"></div>
+    </div>
+    <div>
+      <div class="sub">Potjes per maand</div>
+      <div class="cols" id="mo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 spelers -->
+<section class="panel" id="spelers">
+  <div class="kicker"><b>06 / 08</b> Aan tafel</div>
+  <h2>Wie er allemaal meespeelde.</h2>
+  <div class="bars" id="playerbars"></div>
+  <p class="lead">Thije speelde vooral <strong>Pesten</strong>. Jiske deed mee met Skip-Bo en Sushi Go!. Joep schoof op 26 december twee keer aan voor Rummikub.</p>
+</section>
+
+<!-- Pesten -->
+<section class="panel" id="pesten">
+  <div class="kicker"><b>07 / 08</b> Pesten</div>
+  <h2>Thije won Pesten met ruime cijfers.</h2>
+  <div class="score num" aria-label="121 om 85"><span class="orange">121</span><i>–</i><span class="blue">85</span></div>
+  <div class="bars" id="pestenbars"></div>
+  <div class="facts">
+    <div class="fact"><div class="big num orange">+36</div><p>punten <strong>voorsprong</strong>, ruim 40% meer dan Sander.</p></div>
+    <div class="fact"><div class="big num orange">5 van 9</div><p>rondes <strong>won Thije</strong>. Sander won er 4.</p></div>
+    <div class="fact"><div class="big num orange">45</div><p>punten in <strong>één ronde</strong>, het hoogste van het jaar.</p></div>
+    <div class="fact"><div class="big num orange">88–24</div><p>was de stand op <strong>10 januari</strong>, toen Thije drie van de vier rondes won.</p></div>
+  </div>
+</section>
+
+<!-- 8 overige spellen -->
+<section class="panel" id="kast">
+  <div class="kicker"><b>08 / 08</b> De rest van de kast</div>
+  <h2>De andere spellen, met één uitslag per spel.</h2>
+  <div class="cards">
+    <div class="card"><h3>Clever</h3><div class="d">21 februari</div>
+      <div class="sc win"><span>Sander</span><b class="num">210</b></div>
+      <div class="sc"><span>Marlinda</span><b class="num">134</b></div></div>
+    <div class="card"><h3>Sushi Go!</h3><div class="d">1 januari</div>
+      <div class="sc win"><span>Sander</span><b class="num">103</b></div>
+      <div class="sc"><span>Jiske</span><b class="num">96</b></div></div>
+    <div class="card"><h3>Skip-Bo</h3><div class="d">22 februari</div>
+      <div class="sc"><span>Marlinda</span><b class="num">2</b></div>
+      <div class="sc"><span>Jiske</span><b class="num">3</b></div></div>
+    <div class="card empty"><h3>Bombbusters</h3><div class="d">Staat in de lijst, maar er is nog geen potje ingevuld.</div></div>
+  </div>
+</section>
+
+<!-- 9 einde -->
+<section class="panel end" id="einde">
+  <div class="kicker"><b>Eindstand 2026</b> Rummikub</div>
+  <div class="score num"><span class="blue">13</span><i>–</i><span class="red">13</span></div>
+  <h2>De beslissing valt in 2027.</h2>
+  <p class="foot">Gebaseerd op de spreadsheet Spelletjes. Twee datums stonden in 2025 (een Pesten-ronde op 10 januari en Sushi Go! op 1 januari) en zijn als 2026 geteld. Eén Pesten-ronde zonder datum telt mee in het totaal van 38 potjes, maar niet in de weekdagen en maanden.</p>
+</section>
+</main>
+
+<script>
+(function(){
+  var NAMES={S:'Sander',M:'Marlinda'};
+  var MON=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+  /* Rummikub-uitslagen in volgorde: datum en winnaar */
+  var G=[['2026-01-01','M'],['2026-01-03','M'],['2026-01-04','S'],['2026-01-10','M'],['2026-01-17','M'],['2026-02-15','S'],
+    ['2026-03-14','M'],['2026-03-14','S'],['2026-03-14','M'],['2026-03-14','S'],['2026-03-14','S'],
+    ['2026-04-22','S'],['2026-04-22','S'],['2026-04-24','M'],['2026-04-24','S'],['2026-04-25','S'],['2026-04-25','M'],
+    ['2026-06-28','M'],['2026-06-28','S'],['2026-08-02','S'],['2026-08-04','S'],['2026-08-04','M'],['2026-08-07','M'],
+    ['2026-12-26','M'],['2026-12-26','S'],['2026-12-27','M']];
+
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function fmt(s){var p=s.split('-');return (+p[2])+' '+MON[+p[1]-1]}
+
+  /* balken per spel */
+  function bars(id,rows){
+    var host=document.getElementById(id),max=Math.max.apply(null,rows.map(function(r){return r.v}));
+    rows.forEach(function(r){
+      var b=el('div','bar');b.appendChild(el('div','l',r.l));
+      var t=el('div','track'),f=el('div','fill '+(r.c||''));f.style.setProperty('--p',(r.v/max*100)+'%');t.appendChild(f);b.appendChild(t);
+      b.appendChild(el('div','v num',r.v));host.appendChild(b);
+    });
+  }
+  bars('gamebars',[{l:'Rummikub',v:26},{l:'Pesten',v:9},{l:'Clever',v:1},{l:'Skip-Bo',v:1},{l:'Sushi Go!',v:1}]);
+  bars('pestenbars',[{l:'Thije',v:121},{l:'Sander',v:85,c:'b'}]);
+  bars('playerbars',[{l:'Sander',v:36,c:'b'},{l:'Marlinda',v:28,c:'r'},{l:'Thije',v:10},{l:'Jiske',v:2},{l:'Joep',v:2}]);
+
+  /* tegelrijen 1..13 */
+  function run(id,who,cls){
+    var host=document.getElementById(id),n=0;
+    G.forEach(function(g){
+      if(g[1]!==who)return;n++;
+      var t=el('span','tile pop '+cls,n);t.style.setProperty('--i',n);
+      t.title=n+'e winst, '+fmt(g[0]);host.appendChild(t);
+    });
+  }
+  run('runS','S','b');run('runM','M','r');
+
+  /* kolommen */
+  function cols(id,items,hi){
+    var host=document.getElementById(id),max=Math.max.apply(null,items.map(function(i){return i[1]}));
+    items.forEach(function(it,k){
+      var c=el('div','col');c.appendChild(el('div','val num',it[1]));
+      var s=el('div','stick'+(it[1]===0?' zero':'')+(k===hi?' hi':''));
+      if(it[1]>0)s.style.setProperty('--h',(it[1]/max*100*.78)+'%');
+      c.appendChild(s);c.appendChild(el('div','lab',it[0]));host.appendChild(c);
+    });
+  }
+  cols('wd',[['ma',0],['di',2],['wo',2],['do',2],['vr',3],['za',17],['zo',11]],5);
+  cols('mo',MON.map(function(m,i){return [m,[10,3,5,6,0,2,0,8,0,0,0,3][i]]}),0);
+
+  /* stand-grafiek: x = datum, y = Sander min Marlinda */
+  (function(){
+    var W=660,H=320,pl=34,pr=14,pt=22,pb=34,D=362,Y=3.6;
+    function X(day){return pl+(W-pl-pr)*day/D}
+    function Yv(v){return pt+(H-pt-pb)*(1-(v+Y)/(2*Y))}
+    function doy(s){return Math.round((new Date(s+'T00:00:00Z')-new Date('2026-01-01T00:00:00Z'))/864e5)}
+    var ns='http://www.w3.org/2000/svg';
+    function s(tag,a,txt){var e=document.createElementNS(ns,tag);for(var k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+    var svg=s('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Stand tussen Sander en Marlinda per potje'});
+    for(var v=-3;v<=3;v++){svg.appendChild(s('line',{x1:pl,x2:W-pr,y1:Yv(v),y2:Yv(v),class:v===0?'zero':'gridl'}));
+      svg.appendChild(s('text',{x:pl-8,y:Yv(v)+4,'text-anchor':'end'},v>0?'+'+v:''+v))}
+    svg.appendChild(s('text',{x:W-pr,y:12,'text-anchor':'end'},'Sander voor'));
+    svg.appendChild(s('text',{x:W-pr,y:Yv(-3.2),'text-anchor':'end'},'Marlinda voor'));
+    MON.forEach(function(m,i){var d=doy('2026-'+(i<9?'0':'')+(i+1)+'-01')+15;svg.appendChild(s('text',{x:X(d),y:H-8,'text-anchor':'middle'},m))});
+
+    var cs=0,cm=0,perDay={},pts=[],prevDay=null;
+    G.forEach(function(g,i){
+      if(g[1]==='S')cs++;else cm++;
+      var d=doy(g[0]);perDay[d]=(perDay[d]||0)+1;
+      pts.push({x:X(d)+(perDay[d]-1)*5,v:cs-cm,w:g[1],cs:cs,cm:cm,d:g[0],day:d});
+    });
+    var y0=Yv(0),path='M'+X(0)+' '+y0,prev=0;
+    pts.forEach(function(p){path+=' H'+p.x+' V'+Yv(p.v);prev=p.v});
+    var last=pts[pts.length-1],area=path+' V'+y0+' H'+X(0)+' Z';
+    var defs=s('defs',{});
+    var cu=s('clipPath',{id:'cu'});cu.appendChild(s('rect',{x:0,y:0,width:W,height:y0}));
+    var cd=s('clipPath',{id:'cd'});cd.appendChild(s('rect',{x:0,y:y0,width:W,height:H}));
+    defs.appendChild(cu);defs.appendChild(cd);svg.appendChild(defs);
+    svg.appendChild(s('path',{d:area,fill:'#5b86ff','fill-opacity':.28,'clip-path':'url(#cu)'}));
+    svg.appendChild(s('path',{d:area,fill:'#ff5a48','fill-opacity':.28,'clip-path':'url(#cd)'}));
+    svg.appendChild(s('path',{d:path,class:'line'}));
+
+    /* stilte van 7 aug tot 26 dec */
+    var gx1=X(doy('2026-08-07'))+6,gx2=X(doy('2026-12-26'))-4,gy=Yv(2.55);
+    svg.appendChild(s('line',{x1:gx1,x2:gx2,y1:gy,y2:gy,class:'gap'}));
+    svg.appendChild(s('line',{x1:gx1,x2:gx1,y1:gy-5,y2:gy+5,class:'gap'}));
+    svg.appendChild(s('line',{x1:gx2,x2:gx2,y1:gy-5,y2:gy+5,class:'gap'}));
+    svg.appendChild(s('text',{x:(gx1+gx2)/2,y:gy-9,'text-anchor':'middle',class:'gaptxt'},'141 dagen zonder Rummikub'));
+
+    pts.forEach(function(p){
+      var c=s('circle',{cx:p.x,cy:Yv(p.v),r:p.v===0?5:3.6,class:'dot',fill:p.w==='S'?'#5b86ff':'#ff5a48'});
+      c.appendChild(s('title',{},fmt(p.d)+': '+NAMES[p.w]+' wint. Stand Sander '+p.cs+', Marlinda '+p.cm));
+      svg.appendChild(c);
+    });
+    svg.appendChild(s('text',{x:last.x,y:Yv(0)+22,'text-anchor':'end'},'13–13'));
+    document.getElementById('chart').appendChild(svg);
+  })();
+
+  /* voortgangsbalk */
+  var pbar=document.getElementById('pbar');
+  function prog(){var h=document.documentElement,m=h.scrollHeight-h.clientHeight;pbar.style.width=(m>0?h.scrollTop/m*100:0)+'%'}
+  addEventListener('scroll',prog,{passive:true});prog();
+
+  /* tellers en tegels lopen mee zodra een scherm in beeld komt */
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function countUp(e){
+    var to=+e.dataset.to,t0=null;
+    function f(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/900);e.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)}
+    e.textContent='0';requestAnimationFrame(f);
+  }
+  function reveal(sec){
+    sec.classList.add('in');
+    sec.querySelectorAll('.count').forEach(countUp);
+    sec.querySelectorAll('.fill').forEach(function(f){f.style.transform='scaleX(0)';f.getBoundingClientRect();f.style.transform=''});
+    sec.querySelectorAll('.stick').forEach(function(f){f.style.transform='scaleY(0)';f.getBoundingClientRect();f.style.transform=''});
+  }
+  if('IntersectionObserver' in window&&!reduce){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);reveal(e.target)}})},{threshold:.45});
+    document.querySelectorAll('.panel').forEach(function(p){io.observe(p)});
+  }
+})();
+</script>
+</body>
+</html>
